@@ -1,0 +1,340 @@
+import React, { useState } from 'react';
+import { BookOpen, Brain, Share2, ChevronRight, ChevronLeft, Award, Globe, Zap, Layout, Copyright, Sun, Moon, Star, Rocket } from 'lucide-react';
+
+// --- 1. LOGO COMPONENT (Cập nhật: Edu SUÔNKAZATA.COM) ---
+const EduLogo = () => (
+  // Tăng chiều rộng viewBox từ 200 lên 400 để chứa đủ tên miền dài
+  <svg viewBox="0 0 400 60" className="h-10 md:h-12 cursor-pointer w-auto">
+    <defs>
+      <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stopColor="#3B82F6" />
+        <stop offset="100%" stopColor="#8B5CF6" />
+      </linearGradient>
+    </defs>
+    {/* Icon giữ nguyên */}
+    <path d="M30 10 L50 20 L30 30 L10 20 Z" fill="url(#logoGradient)" opacity="0.8" />
+    <path d="M30 25 L50 35 L30 45 L10 35 Z" fill="url(#logoGradient)" />
+    
+    {/* Cập nhật Text Logo */}
+    <text x="60" y="38" fontFamily="Arial, sans-serif" fontWeight="bold" fontSize="24" fill="#1e293b">
+      Edu <tspan fill="#3B82F6">SUÔNKAZATA.COM</tspan>
+    </text>
+  </svg>
+);
+
+// --- DỮ LIỆU SLIDE / FLIPBOOK (Chủ đề Vũ Trụ) ---
+const slides = [
+  {
+    id: 1,
+    title: "Khoa Học Vũ Trụ",
+    content: "Chào mừng đến với hành trình khám phá không gian bao la. Bài 1: Hệ Mặt Trời và những bí ẩn chưa được giải đáp.",
+    bgColor: "bg-indigo-900", 
+    textColor: "text-white",
+    icon: <Rocket className="w-20 h-20 text-yellow-400" />
+  },
+  {
+    id: 2,
+    title: "Mặt Trời Rực Lửa",
+    content: "Ngôi sao trung tâm cung cấp năng lượng cho sự sống. Nhiệt độ bề mặt lên tới 5.500 độ C.",
+    bgColor: "bg-orange-100",
+    textColor: "text-orange-900",
+    icon: <Sun className="w-20 h-20 text-orange-500" />
+  },
+  {
+    id: 3,
+    title: "Trái Đất Xanh",
+    content: "Hành tinh duy nhất được biết đến có sự sống. 70% bề mặt được bao phủ bởi đại dương mênh mông.",
+    bgColor: "bg-blue-100",
+    textColor: "text-blue-900",
+    icon: <Globe className="w-20 h-20 text-blue-500" />
+  },
+  {
+    id: 4,
+    title: "Bí Ẩn Mặt Trăng",
+    content: "Vệ tinh tự nhiên duy nhất của Trái Đất, gây ra hiện tượng thủy triều và chiếu sáng màn đêm.",
+    bgColor: "bg-slate-800",
+    textColor: "text-slate-100",
+    icon: <Moon className="w-20 h-20 text-slate-300" />
+  },
+  {
+    id: 5,
+    title: "Các Vì Sao",
+    content: "Hàng tỷ ngôi sao tạo nên Dải Ngân Hà. Mỗi đốm sáng là một mặt trời xa xôi.",
+    bgColor: "bg-purple-100",
+    textColor: "text-purple-900",
+    icon: <Star className="w-20 h-20 text-purple-600" />
+  }
+];
+
+// --- 2. FLIPBOOK/SLIDE COMPONENT ---
+const Flipbook = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
+  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+
+  const currentData = slides[currentSlide];
+
+  return (
+    <div className="w-full max-w-2xl mx-auto p-4 perspective-1000">
+      <div className={`relative ${currentData.bgColor} rounded-xl shadow-2xl overflow-hidden min-h-[450px] border-r-8 border-gray-300 transform transition-all duration-500 hover:scale-[1.02]`}>
+        {/* Binder rings visual */}
+        <div className="absolute left-2 top-0 bottom-0 flex flex-col justify-around z-20">
+          {[1,2,3,4,5].map(i => (
+            <div key={i} className="w-4 h-8 bg-gray-400 rounded-full shadow-inner border border-gray-500"></div>
+          ))}
+        </div>
+
+        {/* Content */}
+        <div className={`ml-10 p-8 h-full flex flex-col justify-center items-center text-center ${currentData.textColor || 'text-gray-800'}`}>
+          <div className="mb-6 animate-pulse filter drop-shadow-lg">{currentData.icon}</div>
+          <h3 className="text-4xl font-bold mb-6 font-serif tracking-wide">{currentData.title}</h3>
+          <p className="text-xl leading-relaxed font-light px-4">{currentData.content}</p>
+          <div className="mt-12 text-sm opacity-60 font-mono border-t border-current pt-4 w-1/2">
+            Trang {currentSlide + 1} / {slides.length}
+          </div>
+        </div>
+
+        {/* Controls */}
+        <button onClick={prevSlide} className="absolute left-12 top-1/2 -translate-y-1/2 p-3 bg-white/20 backdrop-blur-sm rounded-full hover:bg-white/40 transition text-current">
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        <button onClick={nextSlide} className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-white/20 backdrop-blur-sm rounded-full hover:bg-white/40 transition text-current">
+          <ChevronRight className="w-6 h-6" />
+        </button>
+      </div>
+      <p className="text-center mt-4 text-gray-500 italic">Bấm mũi tên để lật trang sách</p>
+    </div>
+  );
+};
+
+// --- 3. MINDMAP COMPONENT ---
+const MindMap = () => {
+  return (
+    <div className="overflow-x-auto p-8 bg-slate-50 rounded-xl border border-slate-200">
+      <div className="flex flex-col items-center min-w-[600px]">
+        {/* Root */}
+        <div className="bg-blue-600 text-white px-6 py-3 rounded-lg shadow-lg font-bold text-lg mb-8 relative">
+          AI trong Giáo Dục
+          <div className="absolute bottom-0 left-1/2 w-0.5 h-8 bg-gray-400 translate-y-full -translate-x-1/2"></div>
+        </div>
+
+        {/* Level 2 Container */}
+        <div className="flex justify-between w-full gap-8 relative">
+          {/* Connecting line horizontal */}
+          <div className="absolute top-0 left-[16%] right-[16%] h-0.5 bg-gray-400 -translate-y-0.5"></div>
+          
+          {/* Branch 1 */}
+          <div className="flex flex-col items-center flex-1">
+            <div className="absolute top-0 h-4 w-0.5 bg-gray-400 -mt-4"></div>
+            <div className="bg-white border-2 border-green-500 text-green-700 px-4 py-2 rounded-lg font-semibold shadow-sm mb-4">
+              Giảng dạy
+            </div>
+            <div className="flex flex-col gap-2 text-sm text-gray-600">
+              <span className="bg-green-100 px-2 py-1 rounded">Soạn bài giảng</span>
+              <span className="bg-green-100 px-2 py-1 rounded">Chấm điểm</span>
+            </div>
+          </div>
+
+          {/* Branch 2 */}
+          <div className="flex flex-col items-center flex-1">
+            <div className="absolute top-0 h-4 w-0.5 bg-gray-400 -mt-4"></div>
+            <div className="bg-white border-2 border-purple-500 text-purple-700 px-4 py-2 rounded-lg font-semibold shadow-sm mb-4">
+              Học tập
+            </div>
+            <div className="flex flex-col gap-2 text-sm text-gray-600">
+              <span className="bg-purple-100 px-2 py-1 rounded">Gia sư ảo</span>
+              <span className="bg-purple-100 px-2 py-1 rounded">Học 24/7</span>
+            </div>
+          </div>
+
+          {/* Branch 3 */}
+          <div className="flex flex-col items-center flex-1">
+            <div className="absolute top-0 h-4 w-0.5 bg-gray-400 -mt-4"></div>
+            <div className="bg-white border-2 border-orange-500 text-orange-700 px-4 py-2 rounded-lg font-semibold shadow-sm mb-4">
+              Quản lý
+            </div>
+            <div className="flex flex-col gap-2 text-sm text-gray-600">
+              <span className="bg-orange-100 px-2 py-1 rounded">Tuyển sinh</span>
+              <span className="bg-orange-100 px-2 py-1 rounded">Dữ liệu lớn</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- MAIN APP ---
+export default function App() {
+  const [activeTab, setActiveTab] = useState('home');
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-800">
+      
+      {/* HEADER / NAVIGATION */}
+      <nav className="bg-white shadow-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16">
+            <div className="flex items-center">
+              <EduLogo />
+            </div>
+            <div className="hidden sm:flex items-center space-x-8">
+              <button 
+                onClick={() => setActiveTab('home')}
+                className={`px-3 py-2 rounded-md text-sm font-medium transition ${activeTab === 'home' ? 'text-blue-600 bg-blue-50' : 'text-gray-500 hover:text-gray-900'}`}
+              >
+                Trang chủ
+              </button>
+              <button 
+                onClick={() => setActiveTab('slide')}
+                className={`px-3 py-2 rounded-md text-sm font-medium transition ${activeTab === 'slide' ? 'text-blue-600 bg-blue-50' : 'text-gray-500 hover:text-gray-900'}`}
+              >
+                Sách lật & Slide
+              </button>
+              <a 
+                href="https://ai.studio/apps/drive/1iRZv8hTAO2sscvtTFEcAAEafsNTpsDpK"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 transition hover:bg-gray-50"
+              >
+                TES nhân phẩm cá nhân
+              </a>
+              <button className="bg-blue-600 text-white px-4 py-2 rounded-full text-sm hover:bg-blue-700 transition shadow-lg shadow-blue-200">
+                Đăng ký ngay
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* MAIN CONTENT AREA */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        {activeTab === 'home' && (
+          <div className="space-y-16">
+            {/* Hero Section */}
+            <div className="text-center space-y-6 animate-fade-in">
+              <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 tracking-tight">
+                Tương lai của <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Giáo Dục</span>
+              </h1>
+              <p className="max-w-2xl mx-auto text-xl text-gray-500">
+                Khám phá cách Trí tuệ nhân tạo (AI) đang định hình lại cách chúng ta dạy và học trong kỷ nguyên số.
+              </p>
+              <div className="flex justify-center gap-4">
+                <button onClick={() => setActiveTab('slide')} className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition">
+                  <BookOpen className="w-5 h-5" /> Xem Tài Liệu
+                </button>
+                <button className="flex items-center gap-2 bg-white text-gray-700 border border-gray-300 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 transition">
+                  <Share2 className="w-5 h-5" /> Chia sẻ
+                </button>
+              </div>
+            </div>
+
+            {/* Infographic Section */}
+            <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+              <div className="text-center mb-10">
+                <h2 className="text-2xl font-bold text-gray-800 flex items-center justify-center gap-2">
+                  <Layout className="w-6 h-6 text-blue-500" />
+                  Infographic: Lợi ích của AI
+                </h2>
+                <div className="h-1 w-20 bg-blue-500 mx-auto mt-4 rounded-full"></div>
+              </div>
+              
+              <div className="grid md:grid-cols-3 gap-8">
+                <div className="p-6 rounded-xl bg-blue-50 hover:shadow-md transition duration-300">
+                  <div className="text-4xl font-bold text-blue-600 mb-2">80%</div>
+                  <h3 className="font-bold text-gray-800 mb-2">Tiết kiệm thời gian</h3>
+                  <p className="text-sm text-gray-600">Giáo viên giảm bớt thời gian chấm bài và soạn giáo án thủ công.</p>
+                </div>
+                <div className="p-6 rounded-xl bg-purple-50 hover:shadow-md transition duration-300">
+                  <div className="text-4xl font-bold text-purple-600 mb-2">24/7</div>
+                  <h3 className="font-bold text-gray-800 mb-2">Hỗ trợ liên tục</h3>
+                  <p className="text-sm text-gray-600">Học sinh có thể hỏi đáp với trợ lý AI bất cứ lúc nào.</p>
+                </div>
+                <div className="p-6 rounded-xl bg-pink-50 hover:shadow-md transition duration-300">
+                  <div className="text-4xl font-bold text-pink-600 mb-2">1:1</div>
+                  <h3 className="font-bold text-gray-800 mb-2">Cá nhân hóa</h3>
+                  <p className="text-sm text-gray-600">Lộ trình học tập được thiết kế riêng cho từng năng lực.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Mindmap Section */}
+            <div>
+               <h2 className="text-2xl font-bold text-gray-800 text-center mb-8">Sơ Đồ Tư Duy Tổng Quan</h2>
+               <MindMap />
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'slide' && (
+          <div className="animate-fade-in">
+             <div className="text-center mb-8">
+                <h2 className="text-3xl font-bold text-gray-900">Tài liệu Khoa Học</h2>
+                <p className="text-gray-500">Chủ đề: Khám Phá Vũ Trụ</p>
+             </div>
+             <Flipbook />
+             
+             <div className="mt-12 max-w-2xl mx-auto bg-yellow-50 border-l-4 border-yellow-400 p-4">
+               <div className="flex">
+                 <div className="flex-shrink-0">
+                   <Award className="h-5 w-5 text-yellow-400" />
+                 </div>
+                 <div className="ml-3">
+                   <p className="text-sm text-yellow-700">
+                     Nội dung này được tổng hợp và thiết kế tự động bởi hệ thống AI, minh họa cho khả năng sáng tạo nội dung số.
+                   </p>
+                 </div>
+               </div>
+             </div>
+          </div>
+        )}
+
+      </main>
+
+      {/* FOOTER */}
+      <footer className="bg-gray-900 text-white py-12 mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-4 gap-8 mb-8">
+            <div className="col-span-2">
+              <div className="flex items-center gap-2 mb-4">
+                <BookOpen className="text-blue-400" />
+                <span className="text-xl font-bold">EduFuture</span>
+              </div>
+              <p className="text-gray-400 text-sm max-w-md">
+                Nền tảng giáo dục tiên phong ứng dụng trí tuệ nhân tạo để nâng tầm tri thức Việt.
+              </p>
+            </div>
+            <div>
+              <h4 className="font-bold mb-4">Liên kết</h4>
+              <ul className="space-y-2 text-sm text-gray-400">
+                <li>Về chúng tôi</li>
+                <li>Dịch vụ AI</li>
+                <li>Blog giáo dục</li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-bold mb-4">Pháp lý</h4>
+              <ul className="space-y-2 text-sm text-gray-400">
+                <li>Điều khoản sử dụng</li>
+                <li>Chính sách bảo mật</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+            <div className="flex items-center gap-1">
+              <Copyright className="w-4 h-4" />
+              <span className="font-bold text-white">edufuture LÀ Y SUÔNKAZATA.COM</span>
+            </div>
+            <div className="mt-4 md:mt-0 flex items-center gap-2">
+              <span className="px-2 py-1 bg-gray-800 rounded border border-gray-700">Bản quyền nội dung số</span>
+              <span className="px-2 py-1 bg-green-900 text-green-400 rounded border border-green-700">Đã xác thực</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
